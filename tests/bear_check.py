@@ -22,7 +22,7 @@ ENGINES = {
     "sample": ("modules/bear_lib/eng_sample.c", "modules/bear_sample/data/bear-samples.bin"),
     "fm": ("modules/bear_lib/eng_fm.c", None),
 }
-FLAGS = ["-O2", "-Wall", "-Wextra", "-Wno-unused-parameter",
+FLAGS = ["-O2", "-Wall", "-Wextra", "-Wno-unused-parameter", "-lm",
          "-Imodules/bear_lib", "-Imodules/bear_lib/gen", "-Iengines/src"]
 
 
