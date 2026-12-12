@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Golden traces (docs/INPUT-PLAN.md, step 1): every synth played the same scripted session in fm1-emu, its audio
+"""Golden traces: every synth played the same scripted session in fm1-emu, its audio
 and its MIDI out kept, so a change to the host's input path (or a synth's move to ASK) can be checked to play
 exactly as before.
 

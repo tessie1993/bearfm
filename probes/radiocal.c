@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* RADIOCAL: the radio's factory trims on this unit, read only (PLAN.md, "BLE-MIDI", step 4). Stock's
+/* RADIOCAL: the radio's factory trims on this unit, read only (fm1-dock's PLAN.md). Stock's
  * SDK VM keeps them at flash 0xE8000 (Optimist's docs/BLE-HW-FACTS.md §14); 0xE7000 is a candidate
  * second area, 0xE9000 BTIF (the pairing area). For each of the three sectors: whether it starts with
  * the VM's magic 55 AA AA 55, how many bytes are not erased, its CRC-32 and first 16 bytes; then the
