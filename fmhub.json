@@ -1,0 +1,7 @@
+{
+  "what": "A starting point for your own FM-1 firmware: a wavetable engine, a sampler and a four-operator FM, over fm1-dock's host. Hold HOME to pick another engine, no reflashing; the engines are read in an afternoon and each is about 400 lines.",
+  "kinds": [
+    "synth"
+  ],
+  "play": "https://github.com/tessie1993/bearfm"
+}

@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# bearfm's firmware build: the host, the three modules, the update loader and the installable
+# .fwsc, on a Linux x86-64 runner with the JieLi toolchain (the build does not need Docker there).
+# A pull request builds every module to show it still builds; a tag vX.Y builds and publishes the
+# packages as that tag's release.
+#
+# The toolchain and the three JieLi SDK files are fetched, never committed. A release built here is
+# a release of this source; to have it attested and listed on the FM-1 Firmware Hub as fm1-dock's
+# are, see docs/MAKE-IT-YOURS.md.
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive            # engines/ (Felucca-Engines, MIT)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the toolchain and the SDK
+        run: |
+          tools/get_toolchain.sh "$HOME/.jieli"
+          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+            https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
+      - name: pip
+        run: python3 -m pip install Pillow mido python-rtmidi
+      - name: build the FM-1 package and the modules
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            v="${GITHUB_REF_NAME#v}"
+            ./build.sh --release "$v"
+          else
+            ./build.sh --only --no-package   # a pull request: every module, no package
+          fi
+      - name: the SMK-37 packages (Pro, Elite, MKE-P37)
+        if: github.ref_type == 'tag'
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          for m in pro elite mke; do ./build.sh --board smk37 --model "$m" --release "$v"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bearfm-${{ github.ref_name }}
+          path: build/*.fwsc
+          if-no-files-found: error
+      - name: publish the release
+        if: github.ref_type == 'tag'
+        run: |
+          gh release upload "$GITHUB_REF_NAME" build/*.fwsc --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
