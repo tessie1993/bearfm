@@ -22,15 +22,17 @@ ENGINES = {
     "sample": ("modules/bear_lib/eng_sample.c", "modules/bear_sample/data/bear-samples.bin"),
     "fm": ("modules/bear_lib/eng_fm.c", None),
 }
-FLAGS = ["-O2", "-Wall", "-Wextra", "-Wno-unused-parameter", "-lm",
+FLAGS = ["-O2", "-Wall", "-Wextra", "-Wno-unused-parameter",
          "-Imodules/bear_lib", "-Imodules/bear_lib/gen", "-Iengines/src"]
+# (the render's RMS needs sqrt: -lm goes after the objects, or the linker has already passed it)
+LIBS = ["-lm"]
 
 
 def build(name, eng):
     OUT.mkdir(parents=True, exist_ok=True)
     exe = OUT / f"bear-{name}"
     cmd = [CC, *FLAGS, "-o", str(exe), "tests/bear_host.c",
-           "modules/bear_lib/bear_host.c", eng]
+           "modules/bear_lib/bear_host.c", eng, *LIBS]
     r = subprocess.run(cmd, cwd=SRC, capture_output=True, text=True)
     if r.returncode:
         print(r.stdout + r.stderr)
